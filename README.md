@@ -111,9 +111,3 @@ src/
 3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
-
-## Contact
-
-Twitter - [kapil619](https://x.com/kapil_badokar)
-
-Project Link: [https://github.com/kapil619/SmartPlug](https://github.com/Kapil619/SmartPlug)
