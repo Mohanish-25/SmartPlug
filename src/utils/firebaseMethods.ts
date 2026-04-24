@@ -193,55 +193,73 @@ export const fetchDevices = async () => {
         throw error; // Re-throw the error to handle it in the calling function
     }
 };
+
 export const updateAggregates = async (userId: string, deviceId: string) => {
     try {
-        console.log("Started for device:", deviceId);
         const latestRef = ref(FIREBASE_RTDB, `users/${userId}/devices/${deviceId}/latest`);
         const aggregatesRef = ref(FIREBASE_RTDB, `users/${userId}/devices/${deviceId}/aggregates`);
 
-        // Fetch the latest data
         const latestSnapshot = await get(latestRef);
         if (!latestSnapshot.exists()) return;
 
         const latestData = latestSnapshot.val();
         const { EnergyConsumed, BillingAmount, formatted_timestamp } = latestData;
-        if (!formatted_timestamp || isNaN(Date.parse(formatted_timestamp.replace(" ", "T")))) {
-            console.log("Invalid timestamp:", formatted_timestamp);
-            return;
-        }
-        // Parse the timestamp
+        
+        if (!formatted_timestamp) return;
+        
         const date = new Date(formatted_timestamp.replace(" ", "T"));
-        const dayKey = date.toISOString().slice(0, 10); // e.g., "2025-04-01"
-        const monthKey = date.toISOString().slice(0, 7); // e.g., "2025-04"
-        const weekKey = getWeekKey(date); // e.g., "2025-W14"
+        const dayKey = date.toISOString().slice(0, 10);
+        const monthKey = date.toISOString().slice(0, 7);
+        const weekKey = getWeekKey(date);
+
         const aggregatesSnapshot = await get(aggregatesRef);
-        const aggregates = aggregatesSnapshot.exists() ? aggregatesSnapshot.val() : {};
+        const aggregates = aggregatesSnapshot.exists() ? aggregatesSnapshot.val() : { daily: {}, weekly: {}, monthly: {} };
+
+        // 1. Update Daily (Overwrite with current today's total)
+        const daily = aggregates.daily || {};
+        daily[dayKey] = {
+            EnergyConsumed: EnergyConsumed,
+            BillingAmount: BillingAmount,
+            // Keep ActiveTime if it exists, as latest might not have it
+            ActiveTime: daily[dayKey]?.ActiveTime || latestData.ActiveTime || 0
+        };
+
+        // 2. Re-calculate Weekly Total for the current week
+        let weeklyEnergy = 0;
+        let weeklyCost = 0;
+        Object.keys(daily).forEach(dKey => {
+            const d = new Date(dKey);
+            if (getWeekKey(d) === weekKey) {
+                weeklyEnergy += daily[dKey].EnergyConsumed || 0;
+                weeklyCost += daily[dKey].BillingAmount || 0;
+            }
+        });
+
+        // 3. Re-calculate Monthly Total for the current month
+        let monthlyEnergy = 0;
+        let monthlyCost = 0;
+        Object.keys(daily).forEach(dKey => {
+            if (dKey.startsWith(monthKey)) {
+                monthlyEnergy += daily[dKey].EnergyConsumed || 0;
+                monthlyCost += daily[dKey].BillingAmount || 0;
+            }
+        });
 
         const updatedAggregates = {
-            daily: {
-                ...aggregates.daily,
-                [dayKey]: {
-                    EnergyConsumed: (aggregates.daily?.[dayKey]?.EnergyConsumed || 0) + EnergyConsumed,
-                    BillingAmount: (aggregates.daily?.[dayKey]?.BillingAmount || 0) + BillingAmount,
-                },
-            },
+            ...aggregates,
+            daily: daily,
             weekly: {
                 ...aggregates.weekly,
-                [weekKey]: {
-                    EnergyConsumed: (aggregates.weekly?.[weekKey]?.EnergyConsumed || 0) + EnergyConsumed,
-                    BillingAmount: (aggregates.weekly?.[weekKey]?.BillingAmount || 0) + BillingAmount,
-                },
+                [weekKey]: { EnergyConsumed: weeklyEnergy, BillingAmount: weeklyCost }
             },
             monthly: {
                 ...aggregates.monthly,
-                [monthKey]: {
-                    EnergyConsumed: (aggregates.monthly?.[monthKey]?.EnergyConsumed || 0) + EnergyConsumed,
-                    BillingAmount: (aggregates.monthly?.[monthKey]?.BillingAmount || 0) + BillingAmount,
-                },
-            },
+                [monthKey]: { EnergyConsumed: monthlyEnergy, BillingAmount: monthlyCost }
+            }
         };
-        console.log("Updated aggregates:", updatedAggregates);
-        // await update(aggregatesRef, updatedAggregates);
+
+        await update(aggregatesRef, updatedAggregates);
+        console.log(`Aggregates updated for ${deviceId}`);
     } catch (error) {
         console.error("Error updating aggregates:", error);
     }
