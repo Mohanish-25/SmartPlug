@@ -52,27 +52,30 @@ const EditDeviceModal: React.FC<EditDeviceModalProps> = ({
       let applianceChanged = false;
 
       if (deviceName !== metadata.deviceName) {
-        updatedFields["deviceName"] = deviceName;
+        updatedFields["metadata.deviceName"] = deviceName;
       }
       if (applianceType !== metadata.appliance) {
-        updatedFields["appliance"] =
-          applianceType === "Other" ? customAppliance : applianceType;
-        applianceChanged = true; // Mark that the appliance was changed
+        const finalAppliance = applianceType === "Other" ? customAppliance : applianceType;
+        if (!finalAppliance) {
+          alert("Please specify the appliance type.");
+          return;
+        }
+        updatedFields["metadata.appliance"] = finalAppliance;
+        applianceChanged = true;
       }
       if (location !== metadata.location) {
-        updatedFields["location"] =
-          location === "Other" ? customLocation : location;
+        const finalLocation = location === "Other" ? customLocation : location;
+        if (!finalLocation) {
+          alert("Please specify the location.");
+          return;
+        }
+        updatedFields["metadata.location"] = finalLocation;
       }
 
       if (Object.keys(updatedFields).length > 0) {
         await updateDoc(
           doc(FIREBASE_DB, "users", currentUser.uid, "devices", deviceCode),
-          {
-            [`metadata`]: {
-              ...metadata, // Keep existing metadata
-              ...updatedFields, // Apply only the updated fields
-            },
-          }
+          updatedFields
         );
 
         // Send the reset flag if the appliance was changed

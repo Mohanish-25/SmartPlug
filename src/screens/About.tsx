@@ -9,36 +9,67 @@ import {
   View,
 } from "react-native";
 
-const GITHUB_URL = "https://github.com/Kapil619/SmartPlug"; // <-- Replace with your repo
-const DEV_EMAIL = "kapilbadokar321@gmail.com"; // <-- Replace with your email
+const GITHUB_URL = "https://github.com/Kapil619/SmartPlug";
+
+const developers = [
+  {
+    name: "Kapil Badokar",
+    email: "kapilbadokar321@gmail.com",
+    linkedin: "https://www.linkedin.com/in/kapilbadokar",
+  },
+  {
+    name: "Chinmay Rathod",
+    email: "chinmayrathod2003@gmail.com",
+    linkedin: "https://www.linkedin.com/in/chinmayy19",
+  },
+  {
+    name: "Mohanish Desale",
+    email: "mohanisdesale@gmail.com",
+    linkedin: "https://www.linkedin.com/in/mohanish-desale",
+  },
+];
 
 const About = () => {
-  const handleEmailPress = () => {
-    Linking.openURL(`mailto:${DEV_EMAIL}?subject=SmartPlug%20App%20Query`);
+  const handleEmailPress = (email: string) => {
+    Linking.openURL(`mailto:${email}?subject=EnergyIQ%20App%20Query`);
+  };
+
+  const handleLinkPress = (url: string) => {
+    Linking.openURL(url);
   };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.card}>
         <Ionicons
-          name="information-circle-outline"
+          name="flash-outline"
           size={48}
           color="#3E7BFA"
           style={{ marginBottom: 12 }}
         />
-        <Text style={styles.title}>Legacy EnergyIQ App</Text>
+        <Text style={styles.title}>EnergyIQ Smart Energy</Text>
+
+        <View style={styles.disclaimerBox}>
+          <Ionicons
+            name="alert-circle-outline"
+            size={20}
+            color="#D97706"
+            style={{ marginRight: 8 }}
+          />
+          <Text style={styles.disclaimerText}>
+            This app is exclusively designed for use with{" "}
+            <Text style={{ fontWeight: "bold" }}>EnergyIQ</Text> devices.
+          </Text>
+        </View>
+
         <Text style={styles.text}>
-          This app was at its best when EnergyIQ devices were actively used. If
-          you’d like to see how the app looked and functioned in its prime,
-          check out the resources below!
+          Monitor and manage your energy consumption in real-time. Explore the
+          source code and documentation on GitHub.
         </Text>
-        <Text style={styles.text}>
-          You can explore the source code, see screenshots, and learn more about
-          the project on GitHub.
-        </Text>
+
         <TouchableOpacity
           style={styles.linkButton}
-          onPress={() => Linking.openURL(GITHUB_URL)}
+          onPress={() => handleLinkPress(GITHUB_URL)}
         >
           <Ionicons
             name="logo-github"
@@ -46,23 +77,40 @@ const About = () => {
             color="#fff"
             style={{ marginRight: 8 }}
           />
-          <Text style={styles.linkText}>View on GitHub</Text>
+          <Text style={styles.linkText}>GitHub Repository</Text>
         </TouchableOpacity>
+
         <View style={styles.divider} />
-        <Text style={styles.contactTitle}>Contact the Developer</Text>
-        <TouchableOpacity style={styles.emailButton} onPress={handleEmailPress}>
-          <Ionicons
-            name="mail-outline"
-            size={18}
-            color="#3E7BFA"
-            style={{ marginRight: 6 }}
-          />
-          <Text style={styles.emailText}>{DEV_EMAIL}</Text>
-        </TouchableOpacity>
+
+        <Text style={styles.sectionTitle}>Meet the Developers</Text>
+
+        {developers.map((dev, index) => (
+          <View key={index} style={styles.devRow}>
+            <Text style={styles.devName}>{dev.name}</Text>
+            <View style={styles.iconGroup}>
+              <TouchableOpacity
+                onPress={() => handleEmailPress(dev.email)}
+                style={styles.iconButton}
+              >
+                <Ionicons name="mail-outline" size={20} color="#3E7BFA" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => handleLinkPress(dev.linkedin)}
+                style={styles.iconButton}
+              >
+                <Ionicons name="logo-linkedin" size={20} color="#0077B5" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        ))}
+
         <Text
-          style={[styles.text, { marginTop: 18, fontSize: 13, color: "#888" }]}
+          style={[
+            styles.text,
+            { marginTop: 24, fontSize: 13, color: "#888", fontStyle: "italic" },
+          ]}
         >
-          Thank you for your interest and support!
+          Empowering your energy choices.
         </Text>
       </View>
     </ScrollView>
@@ -73,34 +121,50 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: "#F7F9FC",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 24,
+    padding: 20,
+    paddingVertical: 40,
   },
   card: {
     backgroundColor: "#fff",
-    borderRadius: 18,
-    padding: 28,
+    borderRadius: 24,
+    padding: 24,
     alignItems: "center",
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 5,
     width: "100%",
-    maxWidth: 400,
+    maxWidth: 500,
+    alignSelf: "center",
   },
   title: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#2E3A45",
-    marginBottom: 14,
+    fontSize: 24,
+    fontWeight: "800",
+    color: "#1A202C",
+    marginBottom: 16,
     textAlign: "center",
+  },
+  disclaimerBox: {
+    flexDirection: "row",
+    backgroundColor: "#FFFBEB",
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#FEF3C7",
+    marginBottom: 16,
+    alignItems: "center",
+  },
+  disclaimerText: {
+    fontSize: 14,
+    color: "#92400E",
+    flex: 1,
+    lineHeight: 20,
   },
   text: {
     fontSize: 15,
-    color: "#4A5A6A",
-    marginBottom: 12,
+    color: "#4A5568",
+    marginBottom: 20,
     textAlign: "center",
     lineHeight: 22,
   },
@@ -108,49 +172,59 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#3E7BFA",
-    paddingVertical: 12,
-    paddingHorizontal: 28,
-    borderRadius: 8,
-    marginTop: 10,
-    marginBottom: 6,
-    shadowColor: "#3E7BFA",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 2,
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    marginBottom: 8,
+    width: "100%",
+    justifyContent: "center",
   },
   linkText: {
     color: "#fff",
     fontSize: 16,
-    fontWeight: "bold",
+    fontWeight: "700",
   },
   divider: {
     height: 1,
-    backgroundColor: "#E0E4EA",
+    backgroundColor: "#E2E8F0",
     alignSelf: "stretch",
-    marginVertical: 18,
-    width: "100%",
+    marginVertical: 24,
   },
-  contactTitle: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#2E3A45",
-    marginBottom: 8,
-    textAlign: "center",
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#2D3748",
+    marginBottom: 16,
+    alignSelf: "flex-start",
   },
-  emailButton: {
+  devRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F2F6FF",
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-    borderRadius: 7,
-    marginBottom: 4,
+    justifyContent: "space-between",
+    width: "100%",
+    backgroundColor: "#F8FAFC",
+    padding: 12,
+    borderRadius: 12,
+    marginBottom: 12,
   },
-  emailText: {
-    color: "#3E7BFA",
-    fontSize: 15,
-    fontWeight: "500",
+  devName: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#4A5568",
+  },
+  iconGroup: {
+    flexDirection: "row",
+  },
+  iconButton: {
+    padding: 8,
+    marginLeft: 8,
+    backgroundColor: "#fff",
+    borderRadius: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 1,
   },
 });
 
